@@ -633,3 +633,40 @@ function updateCurrentNav() {
 
 window.addEventListener("hashchange", updateCurrentNav);
 updateCurrentNav();
+
+// 완료한 계획 목록을 이 브라우저에 저장하고 다음 방문 때 복원합니다.
+const savedPlansStorageKey = "honeymoon-travel:saved-plans:v1";
+function persistSavedPlans() {
+    try {
+        localStorage.setItem(savedPlansStorageKey, JSON.stringify(savedPlans));
+        savedListMessage.textContent = "계획을 이 브라우저에 저장했습니다.";
+    } catch (error) {
+        savedListMessage.textContent = "브라우저 저장에 실패했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.";
+    }
+}
+function restoreSavedPlans() {
+    try {
+        const raw = localStorage.getItem(savedPlansStorageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("Invalid saved plan list");
+        const validPlans = parsed.filter(function(plan) {
+            return plan && Number.isInteger(plan.id) && plan.id > 0 &&
+                typeof plan.title === "string" && plan.title.trim().length >= 2 && plan.title.length <= 60 &&
+                durationValues.includes(String(plan.duration)) && typeof plan.qna === "boolean" &&
+                (!plan.qna || ["1", "2", "3"].includes(String(plan.qnaCount)));
+        });
+        savedPlans.splice(0, savedPlans.length, ...validPlans);
+        nextPlanId = validPlans.reduce(function(highest, plan) { return Math.max(highest, plan.id); }, 0) + 1;
+        renderSavedPlans();
+    } catch (error) {
+        savedListMessage.textContent = "저장한 계획을 불러오지 못했습니다. 새 계획을 다시 저장해 주세요.";
+    }
+}
+document.querySelector("#save-plan-button").addEventListener("click", function() {
+    window.setTimeout(persistSavedPlans, 0);
+});
+document.querySelector("#delete-plan-confirm").addEventListener("click", function() {
+    window.setTimeout(persistSavedPlans, 0);
+});
+restoreSavedPlans();
