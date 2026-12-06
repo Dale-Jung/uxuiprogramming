@@ -520,3 +520,64 @@ body.dark #plan-form fieldset { border-color: #a8a8b2; }
 }
 
 .training-flow .progress { gap: 12px; }
+
+/* 내비게이션 사용성 개선 */
+.menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid #625b78;
+    border-radius: 10px;
+    color: #292a31;
+    background: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+nav a.is-current {
+    color: #292a31;
+    background: #e8e5ff;
+    border-radius: 8px;
+    box-shadow: inset 0 -3px 0 #625bff;
+}
+
+nav a:focus-visible,
+.menu-toggle:focus-visible {
+    outline: 3px solid #625bff;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 24px 16px;
+        align-items: stretch;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+        align-self: flex-start;
+        margin: 8px 0;
+    }
+
+    header nav.main-nav {
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    header nav.main-nav.is-open {
+        display: flex;
+    }
+
+    header nav.main-nav a {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+    }
+}

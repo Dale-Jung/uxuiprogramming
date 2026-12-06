@@ -592,3 +592,44 @@ function loadLastSubmission() {
 }
 setSubmitState("idle");
 loadLastSubmission();
+
+// 접근성 개선: 좁은 화면에서 메뉴를 열고 닫고 현재 위치를 표시합니다.
+const menuToggle = document.querySelector("#menu-toggle");
+const mainNav = document.querySelector("#main-nav");
+const mainNavLinks = mainNav.querySelectorAll("a");
+
+menuToggle.addEventListener("click", function () {
+    const isOpen = mainNav.classList.toggle("is-open");
+    menuToggle.textContent = isOpen ? "메뉴 닫기" : "메뉴 열기";
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+});
+
+mainNavLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+        mainNav.classList.remove("is-open");
+        menuToggle.textContent = "메뉴 열기";
+        menuToggle.setAttribute("aria-expanded", "false");
+    });
+});
+
+function updateCurrentNav() {
+    const currentHash = window.location.hash;
+    let currentLinkFound = false;
+
+    mainNavLinks.forEach(function (link) {
+        const isCurrent = currentHash
+            ? link.getAttribute("href") === currentHash
+            : !currentLinkFound;
+
+        link.classList.toggle("is-current", isCurrent);
+        if (isCurrent) {
+            link.setAttribute("aria-current", "location");
+            currentLinkFound = true;
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+}
+
+window.addEventListener("hashchange", updateCurrentNav);
+updateCurrentNav();
